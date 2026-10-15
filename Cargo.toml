@@ -1,0 +1,42 @@
+[package]
+name = "validity-fprintd"
+version = "0.1.0"
+edition = "2021"
+description = "Native driver and fprintd-compatible daemon for the Synaptics/Validity 06cb:009a fingerprint sensor (ThinkPad T480/T480s/X1 Carbon 6th gen)"
+license = "MIT"
+authors = ["Vcele"]
+repository = "https://github.com/Vcele/validity-fprintd"
+readme = "README.md"
+keywords = ["fingerprint", "fprintd", "synaptics", "thinkpad", "driver"]
+categories = ["hardware-support", "authentication"]
+rust-version = "1.85"
+
+[[bin]]
+name = "validity-fprintd"
+path = "src/main.rs"
+
+[dependencies]
+aes = "0.8"
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+env_logger = { version = "0.11", default-features = false, features = ["humantime"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.2"
+hex = "0.4"
+hmac = "0.12"
+log = "0.4"
+nix = { version = "0.29", features = ["user"] }
+p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
+rusb = "0.9"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[build-dependencies]
+sha2 = "0.10"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

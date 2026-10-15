@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=net.reactivated.Fprint
+Exec=@out@/bin/validity-fprintd daemon
+User=root
+SystemdService=fprintd.service
