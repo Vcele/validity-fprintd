@@ -230,6 +230,19 @@ impl Sensor {
         self.cmd_ok(&led::failure()).map(|_| ())
     }
 
+    /// Lets the sensor autosuspend until the next command. The sensor drops its TLS session
+    /// when suspended (it then answers in plaintext, e.g. `0404`); the worker re-opens it.
+    pub fn allow_suspend(&mut self) {
+        if !self.lit {
+            self.link.usb.allow_suspend();
+        }
+    }
+
+    /// True if the sensor was left to autosuspend since the last request.
+    pub fn was_idle(&self) -> bool {
+        self.link.usb.suspend_allowed()
+    }
+
     pub fn led_off(&mut self) -> Result<()> {
         if std::mem::take(&mut self.lit) {
             self.cmd_ok(&blobs::LED_OFF)?;

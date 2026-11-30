@@ -27,6 +27,16 @@ impl Error {
     }
 }
 
+impl Error {
+    /// Errors that may mean the sensor silently lost its TLS session (e.g. across USB suspend).
+    pub fn is_session_suspect(&self) -> bool {
+        matches!(
+            self,
+            Error::Proto(_) | Error::Status(_) | Error::Crypto(_) | Error::Usb(_) | Error::Timeout
+        )
+    }
+}
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 macro_rules! proto {

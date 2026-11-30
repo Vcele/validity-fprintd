@@ -59,9 +59,12 @@ impl Worker {
     {
         let (rtx, rrx) = oneshot::channel();
         let task: Task = Box::new(move |slot: &mut Slot| {
+            let was_idle = slot.sensor.as_ref().is_some_and(|s| s.was_idle());
             let mut attempt = || -> Result<T> { f(slot.get()?, &cancel) };
             let r = match attempt() {
-                Err(e) if e.is_fatal() => {
+                // A suspended sensor drops its TLS session; any protocol failure on the first
+                // request after idling is treated like a lost session.
+                Err(e) if e.is_fatal() || (was_idle && e.is_session_suspect()) => {
                     warn!("sensor session failed ({e}), re-opening");
                     slot.sensor = None;
                     let mut attempt = || -> Result<T> { f(slot.get()?, &cancel) };
@@ -74,6 +77,10 @@ impl Worker {
                     error!("sensor unusable: {e}");
                     slot.sensor = None;
                 }
+            }
+            // Idle between requests: let USB autosuspend power the sensor down.
+            if let Some(s) = slot.sensor.as_mut() {
+                s.allow_suspend();
             }
             let _ = rtx.send(r);
         });

@@ -24,6 +24,7 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 getrandom = "0.2"
 hex = "0.4"
 hmac = "0.12"
+libc = "0.2"
 log = "0.4"
 nix = { version = "0.29", features = ["user"] }
 p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
